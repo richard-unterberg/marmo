@@ -3,8 +3,9 @@ import { docsGraph } from '../content/docs.graph'
 
 const docsConfig = {
   graph: docsGraph,
-  siteTitle: 'Polished class composition for React, SolidJS, and Astro | Marmo',
-  siteDescription: 'Shape class names into typed components.',
+  siteTitle: 'Marmo',
+  siteDescription:
+    'Build typed UI components from class names in React, SolidJS, and Astro. Compose variants, apply dynamic styles, and merge Tailwind CSS classes.',
   siteUrl: 'https://richard-unterberg.github.io/marmo',
   robots: true,
   // Set customFonts to false if you want to fully own font loading in consumer CSS.
