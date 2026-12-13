@@ -199,7 +199,7 @@ const SmallBoxCodeBlock = ma.div<{ $height: CodePresenterProps['smallBoxHeight']
     })}
 `
 
-const SmallBoxHeadline = ma.h2`
+const SmallBoxHeadline = ma.h3`
   text-base-muted-medium 
   italic 
   mb-4
