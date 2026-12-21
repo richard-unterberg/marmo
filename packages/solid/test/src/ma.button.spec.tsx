@@ -1,6 +1,5 @@
-/** @jsxImportSource solid-js */
-import { render } from '@solidjs/testing-library'
-import type { JSX } from 'solid-js'
+import { render } from './render'
+import type { JSX } from '@solidjs/web'
 
 import ma, { type VariantsConfig, convertMaProps } from '../../src'
 

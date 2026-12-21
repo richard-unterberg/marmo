@@ -43,19 +43,23 @@ Use a regular dependency for packages/libraries or deployments that resolve
 - [docs](https://richard-unterberg.github.io/marmo/)
 - [npmjs](https://www.npmjs.com/package/@marmo/solid)
 
-```bash
-npm i @marmo/solid
-# or yarn add or pnpm add ...
-```
+| Solid version | Install | Marmo release |
+| --- | --- | --- |
+| Solid 1 (>=1.8) | `npm install @marmo/solid` | `1.x` via `latest` |
+| Solid 2 (>=2.0.6) | `npm install @marmo/solid@2` | `2.x` after publication |
+| Solid 2 (>=2.0.6), following the opt-in tag | `npm install @marmo/solid@solid2` | The published Solid 2 build |
 
-For bundled apps, you can install Marmo as a dev dependency:
+Solid 1 projects need `solid-js@^1.8.0`. Solid 2 projects need
+`solid-js@^2.0.6`, `@solidjs/web@^2.0.6`, and Node.js 22.12 or newer.
+For Solid 2 with Vite, use `@solidjs/vite-plugin` and set TypeScript's
+`jsxImportSource` to `@solidjs/web`.
 
-```bash
-npm i -D @marmo/solid
-```
+Keep importing `ma` from `@marmo/solid` on either release line. See the [Solid
+package README](packages/solid/README.md#getting-started) for setup details.
 
-Use a regular dependency for packages/libraries or deployments that resolve
-`node_modules` at runtime after installing only production dependencies.
+For bundled apps, you can add `-D` to the install command. Use a regular
+dependency for packages or deployments that resolve Marmo at runtime after
+installing only production dependencies.
 
 ### Astro
 

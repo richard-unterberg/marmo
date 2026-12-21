@@ -3,7 +3,7 @@ import { Alert, Overview } from "@unterberg/nivel"
 
 ## Base Install
 
-- `React` >=16.8, `SolidJS` >=1.8, or `Astro` ^7.4.4.
+- `React` >=16.8, `SolidJS` 1.8+ or 2.0.6+ depending on the Marmo release, or `Astro` ^7.4.4.
 - The Astro package requires Node.js >=24.
 - package manager: npm, yarn, or pnpm.
 
@@ -35,6 +35,27 @@ npm i @marmo/astro
 
 </StyledGridCol>
 </StyledInstallGrid>
+
+### Solid compatibility
+
+| Solid version | Install | Marmo release |
+| --- | --- | --- |
+| Solid 1 (>=1.8) | `npm install @marmo/solid` | `1.x` via `latest` |
+| Solid 2 (>=2.0.6) | `npm install @marmo/solid@2` | `2.x` after publication |
+| Solid 2 (>=2.0.6), following the opt-in tag | `npm install @marmo/solid@solid2` | The published Solid 2 build |
+
+Solid 1 projects need `solid-js@^1.8.0`. For Solid 2, use Node.js 22.12 or newer
+and install the runtime peers.
+
+```sh
+npm install solid-js@^2.0.6 @solidjs/web@^2.0.6
+```
+
+In Solid 2 Vite projects, use `@solidjs/vite-plugin` and set `jsxImportSource` to
+`@solidjs/web` in your TypeScript configuration. Both releases use the
+`@marmo/solid` import path.
+
+### Astro setup
 
 Register Marmo's integration once in your Astro configuration:
 

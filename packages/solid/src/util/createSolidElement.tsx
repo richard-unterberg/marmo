@@ -1,6 +1,5 @@
-import type { Component, JSX } from 'solid-js'
-import { createComponent, mergeProps, splitProps } from 'solid-js'
-import { Dynamic } from 'solid-js/web'
+import { dynamic, type JSX } from '@solidjs/web'
+import { type Component, createComponent, createMemo, merge, omit } from 'solid-js'
 import { twMerge } from 'tailwind-merge'
 
 import type { LogicHandler, MaBaseComponent, StyleDefinition } from '../types'
@@ -106,6 +105,31 @@ const normalizeInlineStyle = (style: Record<string, any> | undefined | null) => 
   return normalized
 }
 
+const normalizeClass = (value: JSX.ClassValue) => {
+  const classes = new Map<string, boolean>()
+  const add = (name: string, enabled: boolean) => {
+    classes.delete(name)
+    classes.set(name, enabled)
+  }
+
+  const collect = (entry: JSX.ClassValue) => {
+    if (typeof entry === 'string' || typeof entry === 'number') {
+      add(String(entry), true)
+    } else if (Array.isArray(entry)) {
+      entry.forEach(collect)
+    } else if (entry && typeof entry === 'object') {
+      for (const [name, enabled] of Object.entries(entry)) {
+        add(name, !!enabled)
+      }
+    }
+  }
+
+  collect(value)
+  return Array.from(classes, ([name, enabled]) => (enabled ? name : ''))
+    .join(' ')
+    .trim()
+}
+
 interface CreateSolidElementParams<T extends object, E extends keyof JSX.IntrinsicElements | Component<any>> {
   tag: E
   computeClassName: (props: T, collectedStyles?: StyleDefinition<T>) => string
@@ -123,87 +147,63 @@ const createSolidElement = <T extends object, E extends keyof JSX.IntrinsicEleme
   propsToFilter = [],
   logicHandlers = [],
 }: CreateSolidElementParams<T, E>): MaBaseComponent<T> => {
+  const reserved = new Set<PropertyKey>([...propsToFilter, '$_as', 'class', 'className', 'style', '__maOmit'])
+
   const element = ((incomingProps: T) => {
-    const normalizedPropsBase =
-      logicHandlers.length > 0 ? applyLogicHandlers(incomingProps, logicHandlers) : incomingProps
-    const normalizedProps = normalizedPropsBase as T & Record<string, any>
-    const normalizedRecord = normalizedProps as Record<string, any>
-    const reservedKeys = [
-      ...propsToFilter.filter((key): key is keyof T & string => typeof key === 'string'),
-      'children',
-      'class',
-      'className',
-      'style',
-      '__maOmit',
-    ] as readonly string[]
-    const [local, forwardedSource] = splitProps(normalizedRecord, reservedKeys)
+    const logic = createMemo(() => applyLogicHandlers(incomingProps, logicHandlers))
+    const props = () =>
+      logic().props as T & {
+        $_as?: keyof JSX.IntrinsicElements
+        class?: JSX.ClassValue
+        className?: string
+        style?: JSX.CSSProperties | string
+      }
 
-    const filteredProps: Record<string, any> = {}
-    const forwarded = forwardedSource as Record<string, any>
-    const omitKeysSource = normalizedRecord.__maOmit
-    const omitKeys =
-      Array.isArray(omitKeysSource) && omitKeysSource.length > 0
-        ? new Set(
-            omitKeysSource.map((key) => {
-              if (typeof key === 'string') {
-                return key
-              }
-              if (typeof key === 'number') {
-                return String(key)
-              }
-              return String(key)
-            }),
+    const Target = dynamic(() => {
+      const target = props().$_as
+      return typeof target === 'string' ? target : tag
+    })
+    const styling = createMemo(() => {
+      const collectedStyles: StyleDefinition<T> = {}
+      const className = computeClassName(props(), collectedStyles)
+      return { className, collectedStyles }
+    })
+    const forwarded = () => {
+      const { omitted } = logic()
+      return omit(
+        props(),
+        (key) => reserved.has(key) || omitted.has(key) || (typeof key === 'string' && key.startsWith('$')),
+      )
+    }
+
+    return createComponent(
+      Target,
+      merge(forwarded, {
+        get class() {
+          const { class: classValue, className } = props()
+          return twMerge(
+            styling().className,
+            normalizeClass(classValue),
+            typeof className === 'string' ? className : '',
           )
-        : undefined
-
-    for (const key in forwarded) {
-      if (omitKeys?.has(key)) {
-        continue
-      }
-      if (!key.startsWith('$')) {
-        Object.defineProperty(filteredProps, key, {
-          enumerable: true,
-          get: () => forwarded[key],
-        })
-      }
-    }
-
-    const generatedProps = {
-      get component() {
-        return (typeof normalizedProps.$_as === 'string' ? normalizedProps.$_as : tag) as any
-      },
-      get class() {
-        const computedClassName = computeClassName(normalizedProps, {})
-        const initialClass = typeof local.class === 'string' ? local.class : ''
-        const incomingClasses = [initialClass, typeof local.className === 'string' ? local.className : '']
-          .filter(Boolean)
-          .join(' ')
-          .trim()
-
-        return twMerge(computedClassName, incomingClasses)
-      },
-      get style() {
-        const collectedStyles: StyleDefinition<T> = {}
-        computeClassName(normalizedProps, collectedStyles)
-        const dynamicStylesSource = typeof styles === 'function' ? styles(normalizedProps) : styles
-        const dynamicStyles = resolveStyleDefinition(dynamicStylesSource, normalizedProps)
-        const generatedStyles = resolveStyleDefinition(collectedStyles, normalizedProps)
-        const localStyleSource = typeof local.style === 'object' && local.style !== null ? local.style : undefined
-        const localStyles = normalizeInlineStyle(localStyleSource)
-        return { ...dynamicStyles, ...generatedStyles, ...localStyles }
-      },
-      get children() {
-        return local.children
-      },
-    }
-
-    return createComponent(Dynamic, mergeProps(filteredProps, generatedProps))
+        },
+        get style() {
+          const current = props()
+          const supplied = typeof styles === 'function' ? styles(current) : styles
+          const inline = typeof current.style === 'object' ? current.style : undefined
+          return {
+            ...resolveStyleDefinition(supplied, current),
+            ...resolveStyleDefinition(styling().collectedStyles, current),
+            ...normalizeInlineStyle(inline),
+          }
+        },
+      }),
+    )
   }) as MaBaseComponent<T>
 
   element.displayName = displayName || 'Ma Component'
   element.__ma = true
-  element.__maComputeClassName = (props: T, collectedStyles?: StyleDefinition<T>) =>
-    computeClassName(logicHandlers.length > 0 ? applyLogicHandlers(props, logicHandlers) : props, collectedStyles)
+  element.__maComputeClassName = computeClassName
   element.__maStyles = styles
   element.__maTag = tag
   element.__maLogic = logicHandlers

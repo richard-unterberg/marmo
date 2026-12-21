@@ -1,5 +1,5 @@
-/** @jsxImportSource solid-js */
-import type { Accessor, JSX, ParentProps } from 'solid-js'
+import type { JSX } from '@solidjs/web'
+import type { Accessor, ParentProps } from 'solid-js'
 import ma from '../../src'
 
 const Element = ma.button<{ $active?: boolean }>`base-class`

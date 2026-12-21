@@ -1,7 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import path from 'node:path'
-
-const distPath = path.resolve(__dirname, '../../dist/index.cjs.js')
+import assert from 'node:assert/strict'
 
 const runNodeScript = (script: string) => {
   return spawnSync('node', ['-e', script], {
@@ -10,18 +8,16 @@ const runNodeScript = (script: string) => {
 }
 
 describe('CommonJS Build (solid)', () => {
-  it('loads the CJS bundle without throwing', () => {
+  it('loads the package through its CommonJS export', () => {
     const script = `
-      try {
-        require(${JSON.stringify(distPath)});
-      } catch (error) {
-        console.error(error);
-        process.exit(1);
-      }
+      const assert = require('node:assert/strict')
+      const ma = require('@marmo/solid')
+      assert.equal(ma, ma.default)
+      assert.equal(typeof ma.button, 'function')
+      assert.equal(typeof ma.createMarmo, 'function')
     `
 
     const result = runNodeScript(script)
-    expect(result.status).toBe(0)
-    expect(result.stderr).toBe('')
+    assert.equal(result.status, 0, result.stderr)
   })
 })

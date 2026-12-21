@@ -1,35 +1,32 @@
-import { mergeProps } from 'solid-js'
+import { merge } from 'solid-js'
 
 import type { LogicHandler } from '../types'
 
-const applyLogicHandlers = <T extends object>(props: T, logicHandlers: LogicHandler<T>[] = []): T => {
-  if (!logicHandlers.length) {
-    return props
-  }
-
+const applyLogicHandlers = <T extends object>(props: T, logicHandlers: LogicHandler<T>[]) => {
   let accumulated = props
-  const omitKeys: (keyof T | string)[] = []
+  const omitted = new Set<PropertyKey>()
+  const addOmissions = (keys: unknown) => {
+    if (Array.isArray(keys)) {
+      for (const key of keys) {
+        omitted.add(typeof key === 'symbol' ? key : String(key))
+      }
+    }
+  }
+  addOmissions((props as { __maOmit?: unknown }).__maOmit)
 
   for (const handler of logicHandlers) {
     const result = handler(accumulated)
-    if (result && typeof result === 'object' && Object.keys(result).length > 0) {
-      const { __maOmit, ...rest } = result as { __maOmit?: (keyof T | string)[] } & Partial<T>
-      if (Array.isArray(__maOmit) && __maOmit.length > 0) {
-        omitKeys.push(...__maOmit)
-      }
-      accumulated = mergeProps(accumulated, rest) as T
+    if (result && typeof result === 'object') {
+      addOmissions(result.__maOmit)
+      const overrides = Object.fromEntries(
+        Object.entries(result).filter(([key, value]) => key !== '__maOmit' && value !== undefined),
+      )
+      // Solid 1 mergeProps treated undefined overrides as a fallback to the previous value.
+      accumulated = merge(accumulated, overrides) as T
     }
   }
 
-  if (omitKeys.length > 0) {
-    Object.defineProperty(accumulated as Record<string, any>, '__maOmit', {
-      value: Array.from(new Set(omitKeys)),
-      enumerable: false,
-      configurable: true,
-    })
-  }
-
-  return accumulated
+  return { props: accumulated, omitted }
 }
 
 export default applyLogicHandlers

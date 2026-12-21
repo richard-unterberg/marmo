@@ -1,5 +1,4 @@
-/** @jsxImportSource solid-js */
-import { render } from '@solidjs/testing-library'
+import { render } from './render'
 
 import ma from '../../src'
 

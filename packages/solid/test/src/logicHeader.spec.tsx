@@ -1,5 +1,6 @@
-/** @jsxImportSource solid-js */
-import { render, screen } from '@solidjs/testing-library'
+import { screen } from '@testing-library/dom'
+import { createSignal, flush } from 'solid-js'
+import { render } from './render'
 
 import ma from '../../src'
 
@@ -92,5 +93,80 @@ describe('logic handler support (solid)', () => {
 
     const day = screen.getByTestId('day')
     expect(day).toHaveClass('border-green-400 bg-green-50')
+  })
+
+  it('recomputes ordered logic overrides and omissions through extension and transformation', () => {
+    interface Props {
+      $active: boolean
+      $size?: 'small' | 'large'
+      title: string
+      'data-detail': string
+    }
+
+    const baseLogic = vi.fn(({ $active }: Props) => ({
+      $size: $active ? ('large' as const) : undefined,
+      __maOmit: $active ? ['data-detail'] : [],
+    }))
+    const Base = ma.div.logic<Props>(baseLogic)<Props>`
+      ${({ $size, style }) => style({ padding: $size === 'large' ? 12 : 4 })}
+      ${({ $size }) => ($size === 'large' ? 'font-bold' : 'font-normal')}
+    `
+    const Extended = ma.extend(Base)
+      .logic<Props>(({ $size }) => ({ title: $size === 'large' ? 'Large' : undefined }))
+      .variants<Props, { $size: 'small' | 'large' }>({
+        variants: { $size: { small: 'text-sm', large: 'text-lg' } },
+        defaultVariants: { $size: 'small' },
+      })
+    const Transformed = ma.transform(Extended).section`rounded`
+    let update!: (active: boolean) => void
+    const { container } = render(() => {
+      const [active, setActive] = createSignal(false)
+      update = setActive
+      return (
+        <Transformed
+          $active={active()}
+          $size={undefined}
+          title="Original"
+          data-detail="forwarded"
+          style={{ padding: active() ? undefined : '6px' }}
+        />
+      )
+    })
+    const node = container.firstChild
+    expect(node).toHaveClass('font-normal text-sm rounded')
+    expect(node).toHaveAttribute('title', 'Original')
+    expect(node).toHaveAttribute('data-detail', 'forwarded')
+    expect(node).toHaveStyle('padding: 6px')
+    expect(baseLogic).toHaveBeenCalledTimes(1)
+
+    flush(() => update(true))
+
+    expect(container.firstChild).toBe(node)
+    expect(node).toHaveClass('font-bold text-lg rounded')
+    expect(node).toHaveAttribute('title', 'Large')
+    expect(node).not.toHaveAttribute('data-detail')
+    expect(node).not.toHaveAttribute('$size')
+    expect(node).toHaveStyle('padding: 12px')
+    expect(baseLogic).toHaveBeenCalledTimes(2)
+
+    flush(() => update(false))
+
+    expect(node).toHaveAttribute('data-detail', 'forwarded')
+    expect(node).toHaveAttribute('title', 'Original')
+    expect(node).toHaveClass('font-normal text-sm rounded')
+    expect(node).toHaveStyle('padding: 6px')
+  })
+
+  it('keeps a previous override when a later handler returns undefined', () => {
+    const StyledDiv = ma.div
+      .logic<{ $size?: 'small' | 'large' }>(() => ({ $size: 'large' }))
+      .logic<{ $size?: 'small' | 'large' }>(() => ({ $size: undefined }))
+      .variants<object, { $size: 'small' | 'large' }>({
+        variants: { $size: { small: 'text-sm', large: 'text-lg' } },
+        defaultVariants: { $size: 'small' },
+      })
+    const { container } = render(() => <StyledDiv $size={undefined} />)
+
+    expect(container.firstChild).toHaveClass('text-lg', { exact: true })
   })
 })

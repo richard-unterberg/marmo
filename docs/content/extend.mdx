@@ -45,7 +45,7 @@ const MyComponent = () => <NavigationLink href="/settings">Settings</NavigationL
 :::Choice{id="solidjs"}
 
 ```tsx
-import type { ComponentProps } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
 import ma from "@marmo/solid"
 
 const Link = (props: ComponentProps<"a">) => <a {...props} />
@@ -331,7 +331,7 @@ const StyledField = ma.extend(TypedField)<{ $error?: boolean }>`
 :::Choice{id="solidjs"}
 
 ```tsx
-import type { ComponentProps } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
 import ma from "@marmo/solid"
 import { Field } from "some-form-library"
 

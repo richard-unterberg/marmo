@@ -13,11 +13,11 @@ export default defineConfig({
   sourcemap: false,
   splitting: false,
   target: 'es2018',
-  external: ['solid-js', 'solid-js/web', 'tailwind-merge'],
+  external: ['solid-js', '@solidjs/web', 'tailwind-merge'],
   outDir: 'dist',
   tsconfig: './tsconfig.json',
   outExtension({ format }) {
-    return { js: format === 'cjs' ? '.cjs.js' : '.js' }
+    return { js: format === 'cjs' ? '.cjs' : '.js' }
   },
   esbuildOptions(options, context) {
     options.charset = 'utf8'

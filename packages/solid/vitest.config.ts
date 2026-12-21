@@ -1,14 +1,8 @@
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
-
-import solidPlugin from 'vite-plugin-solid'
+import solidPlugin from '@solidjs/vite-plugin'
 import { defineConfig } from 'vitest/config'
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const resolveNodeModule = (...segments: string[]) => path.resolve(__dirname, '..', '..', 'node_modules', ...segments)
-
 export default defineConfig({
-  plugins: [solidPlugin()],
+  plugins: [solidPlugin({ ssr: true })],
   test: {
     environment: 'jsdom',
     setupFiles: './vitest.setup.ts',
@@ -16,14 +10,7 @@ export default defineConfig({
     exclude: ['test/src/**/*.ssr.spec.ts', 'test/src/**/*.ssr.spec.tsx'],
     globals: true,
     clearMocks: true,
+    server: { deps: { inline: ['solid-js', '@solidjs/web', '@marmo/solid'] } },
   },
-  resolve: {
-    conditions: ['browser', 'development', 'module'],
-    alias: [
-      {
-        find: /^solid-js\/web$/,
-        replacement: resolveNodeModule('solid-js', 'web', 'dist', 'web.js'),
-      },
-    ],
-  },
+  resolve: { conditions: ['browser', 'development'] },
 })
