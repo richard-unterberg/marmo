@@ -75,15 +75,15 @@ const SomeButton = ma.button`
 | Solid version | Install | Marmo release |
 | --- | --- | --- |
 | Solid 1 (>=1.8) | `npm install @marmo/solid` | `1.x` via `latest` |
-| Solid 2 (>=2.0.6) | `npm install @marmo/solid@2` | `2.x` after publication |
-| Solid 2 (>=2.0.6), following the opt-in tag | `npm install @marmo/solid@solid2` | The published Solid 2 build |
+| Solid 2.x | `npm install @marmo/solid@2` | `2.x` after publication |
+| Solid 2.x, following the opt-in tag | `npm install @marmo/solid@solid2` | The published Solid 2 build |
 
 The import path is `@marmo/solid` for both release lines. Solid 1 uses
 `solid-js@^1.8.0`. Solid 2 uses Node.js 22.12 or newer and these runtime peers
 and Vite development tools.
 
 ```sh
-npm install solid-js@^2.0.6 @solidjs/web@^2.0.6
+npm install solid-js@^2.0.0 @solidjs/web@^2.0.0
 npm install -D @solidjs/vite-plugin@^3.0.1 vite@^8.3.7
 ```
 

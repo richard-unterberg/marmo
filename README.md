@@ -46,11 +46,11 @@ Use a regular dependency for packages/libraries or deployments that resolve
 | Solid version | Install | Marmo release |
 | --- | --- | --- |
 | Solid 1 (>=1.8) | `npm install @marmo/solid` | `1.x` via `latest` |
-| Solid 2 (>=2.0.6) | `npm install @marmo/solid@2` | `2.x` after publication |
-| Solid 2 (>=2.0.6), following the opt-in tag | `npm install @marmo/solid@solid2` | The published Solid 2 build |
+| Solid 2.x | `npm install @marmo/solid@2` | `2.x` after publication |
+| Solid 2.x, following the opt-in tag | `npm install @marmo/solid@solid2` | The published Solid 2 build |
 
 Solid 1 projects need `solid-js@^1.8.0`. Solid 2 projects need
-`solid-js@^2.0.6`, `@solidjs/web@^2.0.6`, and Node.js 22.12 or newer.
+`solid-js@^2.0.0`, `@solidjs/web@^2.0.0`, and Node.js 22.12 or newer.
 For Solid 2 with Vite, use `@solidjs/vite-plugin` and set TypeScript's
 `jsxImportSource` to `@solidjs/web`.
 
