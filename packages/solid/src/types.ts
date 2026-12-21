@@ -1,4 +1,5 @@
-import type { Component, JSX } from 'solid-js'
+import type { JSX } from '@solidjs/web'
+import type { Component } from 'solid-js'
 
 /**
  * Interpolation type for "styled components".
@@ -14,7 +15,9 @@ type InterpolationResult = string | boolean | null | undefined
 type InterpolationBase<T> = string | boolean | ((props: T) => InterpolationResult) | null | undefined
 export type Interpolation<T> = InterpolationBase<T & { style: (styleDef: StyleDefinition<T>) => string }>
 
-export type LogicHandler<P extends object> = (props: P) => Partial<P> | undefined
+export type LogicHandler<P extends object> = (
+  props: P,
+) => (Partial<P> & { __maOmit?: readonly PropertyKey[] }) | undefined
 
 type TransformProps<P, K extends keyof JSX.IntrinsicElements> = Omit<JSX.IntrinsicElements[K], keyof P | '$_as'> & P
 type TransformAsProps<P, K extends keyof JSX.IntrinsicElements> = TransformProps<P, K> & {

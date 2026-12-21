@@ -1,6 +1,6 @@
-/** @jsxImportSource solid-js */
-import { render } from '@solidjs/testing-library'
-import { createSignal, type JSX } from 'solid-js'
+import { render } from './render'
+import type { JSX } from '@solidjs/web'
+import { createSignal, flush } from 'solid-js'
 
 import ma from '../../src'
 
@@ -69,6 +69,28 @@ describe('ma base (solid)', () => {
     expect(container.firstChild).toBeInstanceOf(HTMLDivElement)
   })
 
+  it('merges reactive conditional and nested class values in caller order', () => {
+    const StyledDiv = ma.div<{ className?: string }>`p-1 text-sm font-bold`
+    let update!: () => void
+    const { container } = render(() => {
+      const [active, setActive] = createSignal(false)
+      update = () => setActive(true)
+      return (
+        <StyledDiv
+          class={['p-2', [{ 'p-6 underline': active(), italic: !active() }, active() && ['text-xl']]]}
+          className="font-normal"
+        />
+      )
+    })
+    const node = container.firstChild
+    expect(node).toHaveClass('text-sm p-2 italic font-normal', { exact: true })
+
+    flush(update)
+
+    expect(container.firstChild).toBe(node)
+    expect(node).toHaveClass('p-6 underline text-xl font-normal', { exact: true })
+  })
+
   it('normalizes inline style objects passed to the component', () => {
     const StyledDiv = ma.div`bg-red`
 
@@ -101,7 +123,7 @@ describe('ma base (solid)', () => {
     expect(button).not.toBeDisabled()
     expect(button).toHaveAttribute('aria-label', 'Enabled')
 
-    setDisabled(true)
+    flush(() => setDisabled(true))
 
     expect(container.firstChild).toBe(button)
     expect(button).toBeDisabled()

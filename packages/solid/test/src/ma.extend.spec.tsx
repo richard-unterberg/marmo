@@ -1,10 +1,60 @@
-/** @jsxImportSource solid-js */
-import { render } from '@solidjs/testing-library'
-import type { JSX } from 'solid-js'
+import { render } from './render'
+import type { JSX } from '@solidjs/web'
+import { createSignal, flush } from 'solid-js'
 
 import ma from '../../src'
 
 describe('ma.extend (solid)', () => {
+  it('preserves the custom component instance and forwards only public props', () => {
+    type Props = JSX.ButtonHTMLAttributes<HTMLButtonElement> & { $private: boolean; tone?: 'loud' }
+    const mounted = vi.fn()
+    const Target = (props: Props) => {
+      mounted()
+      return (
+        <button
+          class={props.class}
+          style={props.style}
+          disabled={props.disabled}
+          data-filtered={String(!('tone' in props || '$private' in props || '$_as' in props))}
+        >
+          {props.children}
+        </button>
+      )
+    }
+
+    const Button = ma.extend(Target).variants<object, { tone: 'loud' }>({
+      variants: { tone: { loud: 'font-bold' } },
+    })
+    let update!: () => void
+    const { container } = render(() => {
+      const [active, setActive] = createSignal(false)
+      update = () => setActive(true)
+      return (
+        <Button
+          $private
+          tone={active() ? 'loud' : undefined}
+          class={active() ? 'p-6' : 'p-2'}
+          style={{ padding: active() ? '6px' : '2px' }}
+          disabled={active()}
+        >
+          Action
+        </Button>
+      )
+    })
+    const button = container.firstChild
+    expect(button).toHaveClass('p-2')
+    expect(button).toHaveAttribute('data-filtered', 'true')
+
+    flush(update)
+
+    expect(container.firstChild).toBe(button)
+    expect(mounted).toHaveBeenCalledTimes(1)
+    expect(button).toBeDisabled()
+    expect(button).toHaveClass('font-bold p-6', { exact: true })
+    expect(button).toHaveStyle('padding: 6px')
+    expect(button).toHaveTextContent('Action')
+    expect(button).toHaveAttribute('data-filtered', 'true')
+  })
   it('extends the base component with new props', () => {
     interface StyledSliderItemBaseProps {
       $isActive: boolean

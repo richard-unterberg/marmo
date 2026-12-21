@@ -1,5 +1,5 @@
-import type { JSX } from 'solid-js'
-import { mergeProps } from 'solid-js'
+import type { JSX } from '@solidjs/web'
+import { merge } from 'solid-js'
 import type { Interpolation, LogicHandler, MaBaseComponent, StyleDefinition } from '../types'
 import createSolidElement from '../util/createSolidElement'
 
@@ -30,7 +30,7 @@ const createTransformedComponent = <T extends object, E extends keyof JSX.Intrin
     let interpolationProps: InterpolationProps | undefined
     const getInterpolationProps = () => {
       if (!interpolationProps) {
-        interpolationProps = mergeProps(props, { style: styleUtility }) as InterpolationProps
+        interpolationProps = merge(props, { style: styleUtility }) as InterpolationProps
       }
       return interpolationProps
     }

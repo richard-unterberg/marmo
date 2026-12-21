@@ -72,25 +72,36 @@ const SomeButton = ma.button`
 
 ## Getting started
 
-Make sure you have installed [SolidJS](https://www.solidjs.com/) (> 1.8.0) in
-your project.
+| Solid version | Install | Marmo release |
+| --- | --- | --- |
+| Solid 1 (>=1.8) | `npm install @marmo/solid` | `1.x` via `latest` |
+| Solid 2.x | `npm install @marmo/solid@2` | `2.x` after publication |
+| Solid 2.x, following the opt-in tag | `npm install @marmo/solid@solid2` | The published Solid 2 build |
 
-```bash
-npm i @marmo/solid
-# or
-yarn add @marmo/solid
+The import path is `@marmo/solid` for both release lines. Solid 1 uses
+`solid-js@^1.8.0`. Solid 2 uses Node.js 22.12 or newer and these runtime peers
+and Vite development tools.
+
+```sh
+npm install solid-js@^2.0.0 @solidjs/web@^2.0.0
+npm install -D @solidjs/vite-plugin@^3.0.1 vite@^8.3.7
 ```
 
-For bundled apps, you can also install Marmo as a dev dependency:
+Configure Vite with `solidPlugin()` from `@solidjs/vite-plugin` and set
+`"jsx": "preserve"` and `"jsxImportSource": "@solidjs/web"` in TypeScript.
+For bundled apps, you can add `-D` to the Marmo install command. Use a regular
+dependency when packages or deployments resolve Marmo at runtime.
 
-```bash
-npm i -D @marmo/solid
-# or
-yarn add -D @marmo/solid
+Solid 2 accepts strings, conditional objects, and nested arrays in `class`.
+Marmo merges them after its generated classes.
+
+```tsx
+const Panel = ma.div`rounded p-2 text-sm`
+const Example = (props: { roomy: boolean }) => (
+  <Panel class={["p-4", { "p-6": props.roomy }]}>Content</Panel>
+)
 ```
 
-Use a regular dependency for packages/libraries or deployments that resolve
-`node_modules` at runtime after installing only production dependencies.
 
 ## Basic
 
@@ -105,7 +116,7 @@ const Container = ma.div`
   px-5
   min-h-24
 `;
-// transforms to: <div className="py-2 px-5 min-h-24" />
+// transforms to: <div class="py-2 px-5 min-h-24" />
 ```
 
 ### Use with props
@@ -125,7 +136,7 @@ const SomeButton = ma.button<ButtonProps>`
   ${({ $isActive }) => ($isActive ? "bg-blue-400 text-white" : "bg-blue-400 text-blue-200")}
   ${({ $isLoading }) => $isLoading && "opacity-90 pointer-events-none"}
 `;
-// transforms to <button className="text-lg mt-5 bg-blue-400 text-white opacity-90 pointer-events-none" />
+// transforms to <button class="text-lg mt-5 bg-blue-400 text-white opacity-90 pointer-events-none" />
 ```
 
 ### Prefix incoming props with `$`
@@ -172,7 +183,7 @@ const Alert = ma.div.variants<AlertProps>({
 });
 
 export default () => <Alert $severity="info" $isActive />;
-// outputs: <div className="custom-active p-4 rounded-md bg-blue-100 text-blue-800 shadow-lg" />
+// outputs: <div class="custom-active p-4 rounded-md bg-blue-100 text-blue-800 shadow-lg" />
 ```
 
 ### Typescript: Separate base props and variants with a second type parameter
@@ -214,7 +225,7 @@ const Alert = ma.div.variants<AlertProps, AlertVariants>({
 Extend a component directly by passing the component and the tag name.
 
 ```tsx
-import MyOtherComponent from "./MyOtherComponent"; // () => <button className="text-lg mt-5" />
+import MyOtherComponent from "./MyOtherComponent"; // () => <button class="text-lg mt-5" />
 import ma from "@marmo/solid";
 
 const Container = ma.extend(MyOtherComponent)`
@@ -222,7 +233,7 @@ const Container = ma.extend(MyOtherComponent)`
   px-5
   min-h-24
 `;
-// transforms to: <button className="text-lg mt-5 py-2 px-5 min-h-24" />
+// transforms to: <button class="text-lg mt-5 py-2 px-5 min-h-24" />
 ```
 
 ## Transform
@@ -304,7 +315,7 @@ const StyledButton = ma.button<{ $isDisabled: boolean }>`
   })}
 `;
 export default () => <StyledButton $isDisabled />;
-// outputs: <button className="text-blue" style="box-shadow: 0 0 5px rgba(0, 0, 0, 0.1); cursor: not-allowed;" />
+// outputs: <button class="text-blue" style="box-shadow: 0 0 5px rgba(0, 0, 0, 0.1); cursor: not-allowed;" />
 ```
 
 ```tsx
@@ -323,7 +334,7 @@ const ExtendedButton = ma.extend(BaseButton)<{ $isLoading?: boolean }>`
   })}
 `;
 export default () => <ExtendedButton $isActive $isLoading />;
-// outputs: <button className="bg-red" style="opacity: 0.5; pointer-events: none;" />
+// outputs: <button class="bg-red" style="opacity: 0.5; pointer-events: none;" />
 ```
 
 ### Use inside Solid components - `createMarmo`
@@ -456,7 +467,7 @@ const NewStyledSliderItemWithNewProps = ma.extend(
 export default () => (
   <NewStyledSliderItemWithNewProps $active $secondBool={false} />
 );
-// outputs: <button className="absolute h-full w-full left-0 top-0 animate-in fade-in rounded-lg text-lg bg-blue" />
+// outputs: <button class="absolute h-full w-full left-0 top-0 animate-in fade-in rounded-lg text-lg bg-blue" />
 ```
 
 ### extend from variants
@@ -482,7 +493,7 @@ const ExtendedButton = ma.extend(Alert)<{ $test: boolean }>`
 `;
 
 export default () => <ExtendedButton $severity="info" $test />;
-// outputs: <input className="p-4 bg-blue-100 text-blue-800 shadow-lg bg-green-100 text-green-800" />
+// outputs: <input class="p-4 bg-blue-100 text-blue-800 shadow-lg bg-green-100 text-green-800" />
 ```
 
 ### Auto infer types for props
@@ -516,7 +527,7 @@ or loosely typed. But we can use a intermediate step to pass the type to the
 `extend` function.
 
 ```tsx
-import type { ComponentProps } from "solid-js";
+import type { ComponentProps } from "@solidjs/web";
 import { MapView } from "solid-awesome-map";
 import { Field, type FieldProps } from "@modular-forms/solid";
 import ma, { MaBaseComponent } from "@marmo/solid";

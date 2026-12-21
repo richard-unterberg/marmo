@@ -1,5 +1,5 @@
-/** @jsxImportSource solid-js */
-import { fireEvent, render } from '@solidjs/testing-library'
+import { fireEvent } from '@testing-library/dom'
+import { render } from './render'
 import { createSignal } from 'solid-js'
 
 import ma from '../../src'

@@ -1,4 +1,4 @@
-import { mergeProps } from 'solid-js'
+import { merge } from 'solid-js'
 
 import type { MaBaseComponent, Interpolation, LogicHandler, StyleDefinition, VariantsConfig } from '../types'
 import createSolidElement from '../util/createSolidElement'
@@ -37,7 +37,7 @@ const createExtendedComponent = <T extends object>(
     let interpolationProps: InterpolationProps | undefined
     const getInterpolationProps = () => {
       if (!interpolationProps) {
-        interpolationProps = mergeProps(props, { style: styleUtility }) as InterpolationProps
+        interpolationProps = merge(props, { style: styleUtility }) as InterpolationProps
       }
       return interpolationProps
     }
@@ -77,7 +77,9 @@ const computeVariantClasses = <VariantProps extends object, ExtraProps extends o
 ) => {
   const { base, variants, defaultVariants = {} } = config
 
-  const baseClasses = typeof base === 'function' ? base({ ...props, style: styleFactory }) : base || ''
+  const interpolationProps = merge(props, { style: styleFactory }) as VariantProps &
+    ExtraProps & { style: typeof styleFactory }
+  const baseClasses = typeof base === 'function' ? base(interpolationProps) : base || ''
 
   const variantClasses = Object.entries(variants || {}).map(([key, variantOptions]) => {
     const propValue = (props as Record<string, string | number | boolean | undefined>)[key]
@@ -91,7 +93,7 @@ const computeVariantClasses = <VariantProps extends object, ExtraProps extends o
     const option = (variantOptions as Record<string, any>)[String(resolvedValue)]
 
     if (typeof option === 'function') {
-      return option({ ...props, style: styleFactory })
+      return option(interpolationProps)
     }
 
     return option || ''
@@ -128,7 +130,7 @@ const createExtendedVariantsComponent = <
     let interpolationProps: InterpolationProps | undefined
     const getInterpolationProps = () => {
       if (!interpolationProps) {
-        interpolationProps = mergeProps(props, { style: styleUtility }) as InterpolationProps
+        interpolationProps = merge(props, { style: styleUtility }) as InterpolationProps
       }
       return interpolationProps
     }

@@ -1,5 +1,5 @@
-import { mergeProps } from 'solid-js'
-import type { JSX } from 'solid-js'
+import { merge } from 'solid-js'
+import type { JSX } from '@solidjs/web'
 import type {
   MaBaseComponent,
   InputComponent,
@@ -46,7 +46,7 @@ const createVariantsComponent = <
     let interpolationProps: InterpolationProps | undefined
     const getInterpolationProps = () => {
       if (!interpolationProps) {
-        interpolationProps = mergeProps(props, { style: styleUtility }) as InterpolationProps
+        interpolationProps = merge(props, { style: styleUtility }) as InterpolationProps
       }
       return interpolationProps
     }

@@ -1,5 +1,4 @@
-/** @jsxImportSource solid-js */
-import { renderToString } from 'solid-js/web'
+import { renderToString } from '@solidjs/web'
 
 import ma from '../../src'
 

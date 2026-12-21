@@ -1,5 +1,5 @@
-/** @jsxImportSource solid-js */
-import { render, screen } from '@solidjs/testing-library'
+import { screen } from '@testing-library/dom'
+import { render } from './render'
 
 import ma, { createMarmo } from '../../src'
 
