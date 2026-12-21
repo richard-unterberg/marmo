@@ -1,0 +1,1 @@
+import{m as e,n as t,z as n}from"./chunk-CjmMAz6e.js";var r=n({default:()=>a}),i=e(),a=({children:e})=>i.jsx(t,{children:e});export{r as t};
